@@ -1,0 +1,859 @@
+{
+  "entities": {
+    "PoliceOfficer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PoliceOfficer",
+      "type": "object",
+      "description": "Represents a South African Police Service (SAPS) officer within the Limpopo province. This entity tracks their status, location, and performance metrics.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PoliceOfficer entity."
+        },
+        "externalAuthUserId": {
+          "type": "string",
+          "description": "Reference to the unique user ID from the external authentication system (e.g., Firebase Auth)."
+        },
+        "sapsId": {
+          "type": "string",
+          "description": "Official SAPS identification number for the officer."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The officer's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The officer's last name."
+        },
+        "rank": {
+          "type": "string",
+          "description": "The officer's official rank (e.g., 'Constable', 'Sergeant')."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "The officer's primary contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The officer's email address.",
+          "format": "email"
+        },
+        "currentStatus": {
+          "type": "string",
+          "description": "The current operational status of the officer (e.g., Standby, Enroute, AtScene, Patrolling, OfficerDown, Offline)."
+        },
+        "currentLocationLatitude": {
+          "type": "number",
+          "description": "The latitude of the officer's last known GPS location."
+        },
+        "currentLocationLongitude": {
+          "type": "number",
+          "description": "The longitude of the officer's last known GPS location."
+        },
+        "lastLocationUpdateTime": {
+          "type": "string",
+          "description": "Timestamp of the last update to the officer's location.",
+          "format": "date-time"
+        },
+        "proofOfWorkPoints": {
+          "type": "number",
+          "description": "Accumulated Proof-of-Work (PoW) points for the officer, reflecting their activity and responsiveness."
+        },
+        "isOnDuty": {
+          "type": "boolean",
+          "description": "Indicates if the officer is currently on active duty."
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthUserId",
+        "sapsId",
+        "firstName",
+        "lastName",
+        "rank",
+        "contactNumber",
+        "email",
+        "currentStatus",
+        "currentLocationLatitude",
+        "currentLocationLongitude",
+        "lastLocationUpdateTime",
+        "proofOfWorkPoints",
+        "isOnDuty"
+      ]
+    },
+    "Citizen": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Citizen",
+      "type": "object",
+      "description": "Represents a citizen user of the application, used for reporting incidents and managing emergency contacts.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Citizen entity."
+        },
+        "externalAuthUserId": {
+          "type": "string",
+          "description": "Reference to the unique user ID from the external authentication system (e.g., Firebase Auth)."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The citizen's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The citizen's last name."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "The citizen's primary contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The citizen's email address.",
+          "format": "email"
+        },
+        "homeLocationLatitude": {
+          "type": "number",
+          "description": "The latitude of the citizen's registered home location (optional for faster reporting)."
+        },
+        "homeLocationLongitude": {
+          "type": "number",
+          "description": "The longitude of the citizen's registered home location (optional for faster reporting)."
+        },
+        "emergencyContactIds": {
+          "type": "array",
+          "description": "References to FamilyContact entities associated with this citizen. (Relationship: Citizen N:N FamilyContact)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "externalAuthUserId",
+        "firstName",
+        "lastName",
+        "contactNumber"
+      ]
+    },
+    "FamilyContact": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FamilyContact",
+      "type": "object",
+      "description": "Represents an emergency contact person designated by a citizen.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FamilyContact entity."
+        },
+        "citizenId": {
+          "type": "string",
+          "description": "Reference to the Citizen entity this contact belongs to. (Relationship: Citizen 1:N FamilyContact)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The emergency contact's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The emergency contact's last name."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "The emergency contact's phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The emergency contact's email address.",
+          "format": "email"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship of the contact to the citizen (e.g., 'Mother', 'Spouse', 'Friend')."
+        }
+      },
+      "required": [
+        "id",
+        "citizenId",
+        "firstName",
+        "lastName",
+        "contactNumber",
+        "relationship"
+      ]
+    },
+    "Incident": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Incident",
+      "type": "object",
+      "description": "Represents a reported emergency or non-emergency event, tracking its status, location, and associated details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Incident entity."
+        },
+        "citizenId": {
+          "type": "string",
+          "description": "Reference to the Citizen entity who reported the incident, if not anonymous. (Relationship: Citizen 1:N Incident)"
+        },
+        "reporterName": {
+          "type": "string",
+          "description": "Name of the person reporting the incident, if different from registered citizen or anonymous."
+        },
+        "reporterContact": {
+          "type": "string",
+          "description": "Contact number of the person reporting the incident, if different from registered citizen or anonymous."
+        },
+        "incidentType": {
+          "type": "string",
+          "description": "The classification of the incident (e.g., 'SOS', 'HouseBreakIn', 'Robbery', 'Pothole', 'CrimeReport', 'VoiceCommand', 'OfficerGenerated')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the incident reported."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current resolution status of the incident (e.g., 'New', 'Accepted', 'Enroute', 'AtScene', 'Resolved', 'Closed', 'Escalated')."
+        },
+        "severityScore": {
+          "type": "number",
+          "description": "An AI-generated score indicating the urgency and severity of the incident (0-100)."
+        },
+        "reportedLocationLatitude": {
+          "type": "number",
+          "description": "The latitude of where the incident was reported or occurred."
+        },
+        "reportedLocationLongitude": {
+          "type": "number",
+          "description": "The longitude of where the incident was reported or occurred."
+        },
+        "reportedAddress": {
+          "type": "string",
+          "description": "The resolved street address of the incident location."
+        },
+        "reportTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the incident was initially reported.",
+          "format": "date-time"
+        },
+        "acceptedTimestamp": {
+          "type": "string",
+          "description": "Timestamp when an officer first accepted responsibility for the incident.",
+          "format": "date-time"
+        },
+        "enrouteTimestamp": {
+          "type": "string",
+          "description": "Timestamp when an officer began traveling to the incident scene.",
+          "format": "date-time"
+        },
+        "atSceneTimestamp": {
+          "type": "string",
+          "description": "Timestamp when an officer arrived at the incident scene.",
+          "format": "date-time"
+        },
+        "resolvedTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the incident was officially resolved.",
+          "format": "date-time"
+        },
+        "assignedOfficerIds": {
+          "type": "array",
+          "description": "References to PoliceOfficer entities currently assigned to this incident. (Relationship: PoliceOfficer N:N Incident)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "primaryRespondingOfficerId": {
+          "type": "string",
+          "description": "Reference to the primary PoliceOfficer currently responding to the incident. (Relationship: PoliceOfficer 1:N Incident)"
+        },
+        "citizenVideoAssetId": {
+          "type": "string",
+          "description": "Reference to the MediaAsset entity containing the citizen's 20-second video. (Relationship: MediaAsset 1:N Incident)"
+        },
+        "citizenAudioAssetId": {
+          "type": "string",
+          "description": "Reference to the MediaAsset entity containing the citizen's voice note. (Relationship: MediaAsset 1:N Incident)"
+        },
+        "liveBodycamAssetId": {
+          "type": "string",
+          "description": "Reference to the MediaAsset entity for the active bodycam live stream from an officer on scene. (Relationship: MediaAsset 1:N Incident)"
+        },
+        "hasOfficerDownAlert": {
+          "type": "boolean",
+          "description": "Indicates if an 'Officer Down' alert has been triggered in relation to this incident."
+        },
+        "isTrafficPriorityRequested": {
+          "type": "boolean",
+          "description": "Indicates if a green-wave traffic priority has been requested for this incident."
+        },
+        "lastUpdateTimestamp": {
+          "type": "string",
+          "description": "Timestamp of the last significant update to the incident status or details.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "incidentType",
+        "description",
+        "status",
+        "severityScore",
+        "reportedLocationLatitude",
+        "reportedLocationLongitude",
+        "reportedAddress",
+        "reportTimestamp",
+        "hasOfficerDownAlert",
+        "isTrafficPriorityRequested",
+        "lastUpdateTimestamp"
+      ]
+    },
+    "IncidentLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IncidentLog",
+      "type": "object",
+      "description": "Records individual actions and events related to an incident, providing an audit trail.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IncidentLog entry."
+        },
+        "incidentId": {
+          "type": "string",
+          "description": "Reference to the Incident entity this log entry pertains to. (Relationship: Incident 1:N IncidentLog)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the action or event occurred.",
+          "format": "date-time"
+        },
+        "actorType": {
+          "type": "string",
+          "description": "The type of entity that performed the action (e.g., 'Officer', 'Admin', 'Citizen', 'System')."
+        },
+        "actorId": {
+          "type": "string",
+          "description": "Reference to the ID of the actor (PoliceOfficer.id, Citizen.id, or a string for Admin/System)."
+        },
+        "action": {
+          "type": "string",
+          "description": "A concise description of the action or event (e.g., 'Accepted Incident', 'Requested Backup', 'Notified EMS', 'Officer Arrived', 'Bodycam Started')."
+        },
+        "details": {
+          "type": "string",
+          "description": "Additional contextual details or messages for the action."
+        }
+      },
+      "required": [
+        "id",
+        "incidentId",
+        "timestamp",
+        "actorType",
+        "actorId",
+        "action"
+      ]
+    },
+    "MediaAsset": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MediaAsset",
+      "type": "object",
+      "description": "A generic entity to store references to various media files (videos, audio, images) associated with incidents or officers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MediaAsset entity."
+        },
+        "incidentId": {
+          "type": "string",
+          "description": "Reference to the Incident entity this asset is related to. (Relationship: Incident 1:N MediaAsset)"
+        },
+        "recordedById": {
+          "type": "string",
+          "description": "Reference to the ID of the entity that recorded/uploaded the asset (PoliceOfficer.id or Citizen.id)."
+        },
+        "recordedByType": {
+          "type": "string",
+          "description": "The type of entity that recorded/uploaded the asset ('Officer' or 'Citizen')."
+        },
+        "assetType": {
+          "type": "string",
+          "description": "The specific type of media asset (e.g., 'CitizenVideo', 'CitizenAudio', 'OfficerBodycamRecording', 'OfficerLiveStream', 'SuspectImage')."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL where the media file is stored (e.g., Firebase Storage URL).",
+          "format": "uri"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "The URL for a thumbnail image of the media asset, if applicable.",
+          "format": "uri"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "The duration of the media in seconds, if it's a video or audio file."
+        },
+        "uploadTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the media asset was uploaded or recorded.",
+          "format": "date-time"
+        },
+        "isLiveStream": {
+          "type": "boolean",
+          "description": "Indicates if this asset represents a live stream."
+        },
+        "liveStreamStatus": {
+          "type": "string",
+          "description": "The status of the live stream if 'isLiveStream' is true (e.g., 'Active', 'Ended', 'Scheduled')."
+        }
+      },
+      "required": [
+        "id",
+        "recordedById",
+        "recordedByType",
+        "assetType",
+        "url",
+        "uploadTimestamp",
+        "isLiveStream"
+      ]
+    },
+    "OfficerSafetyAlert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "OfficerSafetyAlert",
+      "type": "object",
+      "description": "Records critical safety alerts related to police officers, such as 'Officer Down' or 'Backup Needed'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the OfficerSafetyAlert entity."
+        },
+        "officerId": {
+          "type": "string",
+          "description": "Reference to the PoliceOfficer entity involved in the alert. (Relationship: PoliceOfficer 1:N OfficerSafetyAlert)"
+        },
+        "incidentId": {
+          "type": "string",
+          "description": "Reference to the Incident entity this alert is associated with, if applicable. (Relationship: Incident 1:N OfficerSafetyAlert)"
+        },
+        "alertType": {
+          "type": "string",
+          "description": "The type of safety alert (e.g., 'OfficerDown', 'BackupNeeded', 'SuspectRecognitionMatch')."
+        },
+        "alertLocationLatitude": {
+          "type": "number",
+          "description": "The latitude of the location where the alert was triggered."
+        },
+        "alertLocationLongitude": {
+          "type": "number",
+          "description": "The longitude of the location where the alert was triggered."
+        },
+        "alertTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the alert was triggered.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the alert (e.g., 'Active', 'Acknowledged', 'Resolved')."
+        },
+        "details": {
+          "type": "string",
+          "description": "Additional details about how the alert was triggered or its context (e.g., 'IMU detected fall', 'Voice command \"Backup needed\"')."
+        },
+        "acknowledgedById": {
+          "type": "string",
+          "description": "Reference to the ID of the user (PoliceOfficer.id or Admin/Commander ID) who acknowledged the alert."
+        }
+      },
+      "required": [
+        "id",
+        "officerId",
+        "alertType",
+        "alertLocationLatitude",
+        "alertLocationLongitude",
+        "alertTimestamp",
+        "status",
+        "details"
+      ]
+    },
+    "ShiftSummary": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ShiftSummary",
+      "type": "object",
+      "description": "An AI-generated summary report of a police officer's shift, including performance metrics and incidents handled.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ShiftSummary entity."
+        },
+        "officerId": {
+          "type": "string",
+          "description": "Reference to the PoliceOfficer entity for whom this report was generated. (Relationship: PoliceOfficer 1:N ShiftSummary)"
+        },
+        "shiftStartTime": {
+          "type": "string",
+          "description": "Timestamp when the officer's shift began.",
+          "format": "date-time"
+        },
+        "shiftEndTime": {
+          "type": "string",
+          "description": "Timestamp when the officer's shift ended.",
+          "format": "date-time"
+        },
+        "aiSummaryText": {
+          "type": "string",
+          "description": "AI-generated textual summary of the officer's shift performance and key events."
+        },
+        "incidentsHandledIds": {
+          "type": "array",
+          "description": "References to Incident entities that the officer handled during this shift. (Relationship: Incident N:N ShiftSummary)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "totalProofOfWorkPoints": {
+          "type": "number",
+          "description": "The total Proof-of-Work points earned by the officer during this shift."
+        },
+        "averageResponseTimeMinutes": {
+          "type": "number",
+          "description": "The average response time (in minutes) for incidents handled during this shift."
+        },
+        "reportGeneratedTimestamp": {
+          "type": "string",
+          "description": "Timestamp when this shift summary report was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "officerId",
+        "shiftStartTime",
+        "shiftEndTime",
+        "aiSummaryText",
+        "incidentsHandledIds",
+        "totalProofOfWorkPoints",
+        "averageResponseTimeMinutes",
+        "reportGeneratedTimestamp"
+      ]
+    },
+    "PatrolRoute": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PatrolRoute",
+      "type": "object",
+      "description": "Stores details about suggested or actual patrol routes, often generated by AI based on crime data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PatrolRoute entity."
+        },
+        "officerId": {
+          "type": "string",
+          "description": "Reference to the PoliceOfficer entity for whom this route is suggested/assigned. (Relationship: PoliceOfficer 1:N PatrolRoute)"
+        },
+        "routeType": {
+          "type": "string",
+          "description": "The type of route ('Suggested' by AI or 'Actual' followed by an officer)."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp when the patrol route started or is suggested to start.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp when the patrol route ended or is suggested to end.",
+          "format": "date-time"
+        },
+        "coordinates": {
+          "type": "array",
+          "description": "An ordered list of geographical coordinates defining the patrol route.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string",
+          "description": "The source of the patrol route ('AI' for predictive routing, 'Manual' for dispatcher/officer defined)."
+        },
+        "crimeHotspotAnalysis": {
+          "type": "string",
+          "description": "AI-generated text summarizing the crime hotspot analysis that influenced this route."
+        },
+        "generationTimestamp": {
+          "type": "string",
+          "description": "Timestamp when this patrol route suggestion was generated.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the patrol route (e.g., 'Active', 'Completed', 'Dismissed')."
+        }
+      },
+      "required": [
+        "id",
+        "routeType",
+        "coordinates",
+        "source",
+        "generationTimestamp",
+        "status"
+      ]
+    },
+    "TrafficLightRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TrafficLightRequest",
+      "type": "object",
+      "description": "Records requests sent to smart traffic light systems for priority green-wave for responding officers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TrafficLightRequest entity."
+        },
+        "incidentId": {
+          "type": "string",
+          "description": "Reference to the Incident entity that necessitated this traffic light priority. (Relationship: Incident 1:N TrafficLightRequest)"
+        },
+        "officerId": {
+          "type": "string",
+          "description": "Reference to the PoliceOfficer entity who triggered the priority request. (Relationship: PoliceOfficer 1:N TrafficLightRequest)"
+        },
+        "requestTimestamp": {
+          "type": "string",
+          "description": "Timestamp when the green-wave priority request was initiated.",
+          "format": "date-time"
+        },
+        "intersectionLocationLatitude": {
+          "type": "number",
+          "description": "The latitude of the intersection where priority was requested."
+        },
+        "intersectionLocationLongitude": {
+          "type": "number",
+          "description": "The longitude of the intersection where priority was requested."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the request ('Pending', 'Success', 'Failed', 'Expired')."
+        },
+        "reason": {
+          "type": "string",
+          "description": "The reason for the traffic light priority request (e.g., 'Officer Enroute')."
+        }
+      },
+      "required": [
+        "id",
+        "incidentId",
+        "officerId",
+        "requestTimestamp",
+        "intersectionLocationLatitude",
+        "intersectionLocationLongitude",
+        "status",
+        "reason"
+      ]
+    },
+    "SuspectWatchlistEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SuspectWatchlistEntry",
+      "type": "object",
+      "description": "Stores information about known suspects from the SAPS watchlist, used for AI face recognition.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SuspectWatchlistEntry entity."
+        },
+        "suspectName": {
+          "type": "string",
+          "description": "The known name of the suspect."
+        },
+        "sapsReferenceNumber": {
+          "type": "string",
+          "description": "The internal SAPS reference number for this suspect."
+        },
+        "knownAliases": {
+          "type": "array",
+          "description": "A list of known aliases or alternative names for the suspect.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "A textual description of the suspect, including distinguishing features or known criminal history."
+        },
+        "imageAssetIds": {
+          "type": "array",
+          "description": "References to MediaAsset entities containing images of the suspect for recognition purposes. (Relationship: MediaAsset N:N SuspectWatchlistEntry)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "addedTimestamp": {
+          "type": "string",
+          "description": "Timestamp when this suspect entry was added to the watchlist.",
+          "format": "date-time"
+        },
+        "isArchived": {
+          "type": "boolean",
+          "description": "Indicates if this watchlist entry is archived and no longer actively used for recognition."
+        }
+      },
+      "required": [
+        "id",
+        "suspectName",
+        "addedTimestamp",
+        "isArchived"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/citizens/{citizenId}",
+        "definition": {
+          "entityName": "Citizen",
+          "schema": {
+            "$ref": "#/backend/entities/Citizen"
+          },
+          "description": "Stores individual citizen profiles. Access is restricted to the citizen themselves via their authentication ID, and to authorized police/admin roles for incident-related lookups. Includes the 'externalAuthUserId' for self-identification."
+        }
+      },
+      {
+        "path": "/citizens/{citizenId}/familyContacts/{contactId}",
+        "definition": {
+          "entityName": "FamilyContact",
+          "schema": {
+            "$ref": "#/backend/entities/FamilyContact"
+          },
+          "description": "Stores emergency contact details for a specific citizen. Access is restricted to the owning citizen. 'citizenId' is denormalized in the path and implicitly in the document for authorization independence."
+        }
+      },
+      {
+        "path": "/policeOfficers/{officerId}",
+        "definition": {
+          "entityName": "PoliceOfficer",
+          "schema": {
+            "$ref": "#/backend/entities/PoliceOfficer"
+          },
+          "description": "Stores profiles, current status, and location for police officers. Officers can read/write their own profiles. Police commanders, dispatch administrators, and the Premier have broader read/write access. Includes 'externalAuthUserId' for self-identification and 'currentLocationLatitude'/'currentLocationLongitude' for real-time tracking."
+        }
+      },
+      {
+        "path": "/policeOfficers/{officerId}/shiftSummaries/{summaryId}",
+        "definition": {
+          "entityName": "ShiftSummary",
+          "schema": {
+            "$ref": "#/backend/entities/ShiftSummary"
+          },
+          "description": "Stores AI-generated shift summaries for individual officers. Accessible by the owning officer and by police commanders for performance review. 'officerId' is denormalized in the path and implicitly in the document for authorization independence."
+        }
+      },
+      {
+        "path": "/policeOfficers/{officerId}/patrolRoutes/{routeId}",
+        "definition": {
+          "entityName": "PatrolRoute",
+          "schema": {
+            "$ref": "#/backend/entities/PatrolRoute"
+          },
+          "description": "Stores AI-suggested or actual patrol routes for officers. Accessible by the owning officer and by police commanders for operational oversight. 'officerId' is denormalized in the path and implicitly in the document for authorization independence."
+        }
+      },
+      {
+        "path": "/incidents/{incidentId}",
+        "definition": {
+          "entityName": "Incident",
+          "schema": {
+            "$ref": "#/backend/entities/Incident"
+          },
+          "description": "The central collection for all reported incidents. Provides global read access for police commanders, dispatch administrators, and Premier, and read/write for assigned officers and the reporting citizen (for their own incidents). Includes denormalized 'citizenId', 'assignedOfficerIds', 'primaryRespondingOfficerId', and 'familyNotificationStatus' (recommended addition) for authorization independence and efficient querying."
+        }
+      },
+      {
+        "path": "/incidents/{incidentId}/logs/{logId}",
+        "definition": {
+          "entityName": "IncidentLog",
+          "schema": {
+            "$ref": "#/backend/entities/IncidentLog"
+          },
+          "description": "Provides an audit trail of all actions and events related to a specific incident. Access is tied to the parent incident. 'incidentId' is denormalized in the path and implicitly in the document for authorization independence."
+        }
+      },
+      {
+        "path": "/incidents/{incidentId}/mediaAssets/{assetId}",
+        "definition": {
+          "entityName": "MediaAsset",
+          "schema": {
+            "$ref": "#/backend/entities/MediaAsset"
+          },
+          "description": "Stores media assets (citizen videos/audio, officer bodycam streams/recordings) directly associated with a specific incident. Access is tied to the parent incident. 'incidentId' is denormalized in the path and implicitly in the document, along with 'recordedById' and 'recordedByType' for clear ownership and authorization independence."
+        }
+      },
+      {
+        "path": "/incidents/{incidentId}/trafficLightRequests/{requestId}",
+        "definition": {
+          "entityName": "TrafficLightRequest",
+          "schema": {
+            "$ref": "#/backend/entities/TrafficLightRequest"
+          },
+          "description": "Records requests sent to smart traffic light systems for priority green-wave, linked to a specific incident. Access is tied to the parent incident. 'incidentId' is denormalized in the path and implicitly in the document, along with 'officerId' for authorization independence."
+        }
+      },
+      {
+        "path": "/officerSafetyAlerts/{alertId}",
+        "definition": {
+          "entityName": "OfficerSafetyAlert",
+          "schema": {
+            "$ref": "#/backend/entities/OfficerSafetyAlert"
+          },
+          "description": "Stores critical safety alerts (e.g., 'Officer Down'). Read-only for most roles, officers can create their own. Denormalizes 'officerId' and 'incidentId' for direct authorization checks and efficient querying for all authorized dashboards."
+        }
+      },
+      {
+        "path": "/suspectWatchlist/{entryId}",
+        "definition": {
+          "entityName": "SuspectWatchlistEntry",
+          "schema": {
+            "$ref": "#/backend/entities/SuspectWatchlistEntry"
+          },
+          "description": "A global collection storing information about known suspects for AI recognition. Read/write access for police commanders, read-only for dispatch administrators. The 'imageAssetIds' are assumed to reference raw image URLs in storage, as the 'MediaAsset' schema requires an 'incidentId'."
+        }
+      },
+      {
+        "path": "/roles_police_commanders/{uid}",
+        "definition": {
+          "entityName": "RolePoliceCommander",
+          "schema": {
+            "$ref": "#/backend/entities/PoliceOfficer"
+          },
+          "description": "Database-centric Access Control (DBAC) collection. A document's existence at this path signifies that the 'uid' is a police commander. Used for authorization checks (e.g., has command-level access to all incidents, officers, etc.). No specific schema properties beyond the UID are strictly required for role identification itself. References PoliceOfficer for potential linked metadata."
+        }
+      },
+      {
+        "path": "/roles_dispatch_admins/{uid}",
+        "definition": {
+          "entityName": "RoleDispatchAdmin",
+          "schema": {
+            "$ref": "#/backend/entities/PoliceOfficer"
+          },
+          "description": "Database-centric Access Control (DBAC) collection. A document's existence at this path signifies that the 'uid' is a dispatch administrator. Used for authorization checks (e.g., has administrative access to incidents, officer statuses, etc.). No specific schema properties beyond the UID are strictly required for role identification itself. References PoliceOfficer for potential linked metadata."
+        }
+      },
+      {
+        "path": "/roles_premier/{uid}",
+        "definition": {
+          "entityName": "RolePremier",
+          "schema": {
+            "$ref": "#/backend/entities/PoliceOfficer"
+          },
+          "description": "Database-centric Access Control (DBAC) collection. A document's existence at this path signifies that the 'uid' is the Premier. Used for authorization checks (e.g., has read-only oversight access to all operational data). No specific schema properties beyond the UID are strictly required for role identification itself. References PoliceOfficer for potential linked metadata (as Premier is an overarching role for the system)."
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and debuggable by strictly adhering to the core design principles and strategy mandates. \n\n**Authorization Independence via Denormalization:**\n1.  **Role-Based Access Control (DBAC):** Instead of Firebase Custom Claims, user roles (`police_commander`, `dispatch_admin`, `premier`) are stored as separate documents in dedicated top-level collections (e.g., `/roles_police_commanders/{uid}`). Security rules will perform an `exists()` check on these collections, eliminating `get()` calls on `users` documents and allowing for efficient role validation in `list` operations.\n2.  **Path-Based Ownership:** For user-specific data like citizen's family contacts (`/citizens/{citizenId}/familyContacts/{contactId}`), officer's shift summaries (`/policeOfficers/{officerId}/shiftSummaries/{summaryId}`), and patrol routes (`/policeOfficers/{officerId}/patrolRoutes/{routeId}`), the `userId` (`citizenId` or `officerId`) is embedded directly in the path. This inherently denormalizes the ownership context, allowing rules to simply check `request.auth.uid == {wildcardId}`.\n3.  **Incident-Related Subcollections:** `IncidentLog`, `MediaAsset`, and `TrafficLightRequest` are structured as subcollections of `/incidents/{incidentId}`. Their authorization is implicitly tied to the parent `Incident` document. The `incidentId` is present in the path and also explicitly in each subdocument, ensuring that a `get()` call to the parent `Incident` document for authorization is not strictly required within the subcollection's rules, as the `incidentId` itself can be used to construct a reference and then check the incident's properties, or simply rely on the fact that if you can access the parent, you can access the child. For robust list rules for subcollections, direct fields such as `incidentId` and `officerId` within the subdocuments (as per schema) are leveraged.\n4.  **Denormalized Authorization Fields in Incidents:** The `Incident` documents (`/incidents/{incidentId}`) contain `citizenId`, `assignedOfficerIds` (an array), and `primaryRespondingOfficerId`. This allows authorized users (e.g., the reporting citizen, assigned officers, dispatch, commanders) to be identified directly from the incident document's data without performing additional `get()` calls to other collections. For instance, a rule can check `request.auth.uid == resource.data.citizenId` or `request.auth.uid in resource.data.assignedOfficerIds`.\n\n**QAPs (Rules are not Filters) and Structural Segregation:**\n1.  **Top-Level Collections for Global Access:** `incidents`, `officerSafetyAlerts`, `suspectWatchlist` are top-level collections. This design enables dashboards (Police Department, Administrators Desk, Premier) and officers to query and list *all* relevant documents within these collections, given their appropriate role permissions. For example, `dispatch_admins` can list all `incidents` because their role grants them this access via DBAC, not because individual incident documents filter access. The `citizenId` on `incidents` also allows citizens to query *only their own* incidents securely.\n2.  **Homogeneous Security Posture:** Each collection (or subcollection) is designed to have a uniform security requirement across all its documents. For example, all `officerSafetyAlerts` are visible to commanders and dispatch, preventing the need for complex, filtering-based security rules within a single collection.\n3.  **Dedicated Role Collections:** The `/roles_*` collections ensure that authorization checks are fast and explicit, acting as a clear gatekeeper for access to broader data sets like `incidents` or `policeOfficers`. This allows `list` operations to be secured by checking the requester's global role, rather than trying to filter documents based on complex conditions within the rules themselves, which is inefficient and insecure for `list` queries.\n\n**Data Clarity and Predictability:**\n*   **Explicit State Modeling:** Entities like `Incident` use a `status` field (e.g., 'New', 'Accepted', 'Enroute') for clear state management. `MediaAsset` uses `isLiveStream` and `liveStreamStatus`.\n*   **Consistent Naming & Wildcards:** Collection names (`citizens`, `policeOfficers`, `incidents`) and wildcards (`{citizenId}`, `{officerId}`, `{incidentId}`) are semantic and descriptive, making rules and data access patterns intuitive.\n\nThis architecture prioritizes explicit authorization, clear data ownership, and efficient query capabilities, directly addressing the core design principles for a robust and debuggable Firestore system."
+  }
+}

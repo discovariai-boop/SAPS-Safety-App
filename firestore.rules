@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * PHPROTOTYPE FIRESTORE SECURITY RULES
+     * 
+     * Core Philosophy:
+     * This ruleset implements a multi-tiered authorization model for the Limpopo Provincial Safety System.
+     * It balances strict data ownership for citizens and officers with broad operational visibility 
+     * for administrative roles (Police Commanders, Dispatch Admins, and the Premier).
+     * 
+     * Data Structure:
+     * - Top-level collections: citizens, policeOfficers, incidents, officerSafetyAlerts, suspectWatchlist.
+     * - Role-based access is managed via Database-centric Access Control (DBAC) collections (roles_*).
+     * - Subcollections (logs, mediaAssets, shiftSummaries) inherit or extend the security of their parents.
+     * 
+     * Key Security Decisions:
+     * 1. DBAC over Custom Claims: User roles are verified by checking the existence of a document 
+     *    in specific role collections (e.g., /roles_police_commanders/{uid}).
+     * 2. Denormalization: Critical IDs (citizenId, officerId, incidentId) are expected on documents 
+     *    to allow fast, non-recursive authorization checks.
+     * 3. Prototyping Flexibility: Schema validation is omitted for general content, focusing 
+     *    exclusively on authorization-critical fields and relational integrity.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    function hasRole(collection) {
+      return isSignedIn() && exists(/databases/$(database)/documents/$(collection)/$(request.auth.uid));
+    }
+
+    // Role-specific shortcuts
+    function isCommander() { return hasRole('roles_police_commanders'); }
+    function isDispatch() { return hasRole('roles_dispatch_admins'); }
+    function isPremier() { return hasRole('roles_premier'); }
+    
+    function isOperationalStaff() {
+      return isCommander() || isDispatch() || isPremier();
+    }
+
+    function isAssignedOfficer(incidentData) {
+      return isSignedIn() && (request.auth.uid in incidentData.assignedOfficerIds || request.auth.uid == incidentData.primaryRespondingOfficerId);
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for citizen profiles. Citizens manage their own data; staff can view profiles for incident response.
+     * @path /citizens/{citizenId}
+     * @allow (get) Any signed-in staff member or the citizen owner.
+     * @deny (write) Any user who is not the document owner.
+     * @principle Ownership-based writes; Role-based reads.
+     */
+    match /citizens/{citizenId} {
+      allow get: if isOwner(citizenId) || isOperationalStaff();
+      allow list: if isOperationalStaff();
+      allow create: if isOwner(citizenId) && request.resource.data.externalAuthUserId == request.auth.uid;
+      allow update: if isExistingOwner(citizenId) && request.resource.data.externalAuthUserId == resource.data.externalAuthUserId;
+      allow delete: if isExistingOwner(citizenId);
+
+      /**
+       * @description Emergency contacts nested under citizens.
+       * @path /citizens/{citizenId}/familyContacts/{contactId}
+       * @allow (all) Access granted only to the parent citizen owner.
+       * @deny (all) Unauthorized users or different citizens.
+       * @principle Hierarchical ownership.
+       */
+      match /familyContacts/{contactId} {
+        allow get, list: if isOwner(citizenId);
+        allow create: if isOwner(citizenId) && request.resource.data.citizenId == citizenId;
+        allow update: if isExistingOwner(citizenId) && request.resource.data.citizenId == resource.data.citizenId;
+        allow delete: if isExistingOwner(citizenId);
+      }
+    }
+
+    /**
+     * @description SAPS officer profiles and real-time status/location.
+     * @path /policeOfficers/{officerId}
+     * @allow (read) Staff and the officer themselves.
+     * @deny (create) Non-owners.
+     * @principle Real-time tracking visibility for command.
+     */
+    match /policeOfficers/{officerId} {
+      allow get, list: if isOwner(officerId) || isOperationalStaff();
+      allow create: if isOwner(officerId) && request.resource.data.externalAuthUserId == request.auth.uid;
+      allow update: if (isExistingOwner(officerId) || isCommander() || isDispatch()) && request.resource.data.externalAuthUserId == resource.data.externalAuthUserId;
+      allow delete: if isCommander();
+
+      /**
+       * @description AI-generated shift reports.
+       * @path /policeOfficers/{officerId}/shiftSummaries/{summaryId}
+       * @allow (read) Officer and commanders.
+       * @principle Performance review privacy.
+       */
+      match /shiftSummaries/{summaryId} {
+        allow get, list: if isOwner(officerId) || isCommander();
+        allow create: if isCommander() || isOwner(officerId); // System or officer upload
+        allow update, delete: if isCommander();
+      }
+
+      /**
+       * @description AI patrol route suggestions.
+       * @path /policeOfficers/{officerId}/patrolRoutes/{routeId}
+       * @allow (all) Officer and commanders.
+       * @principle Operational directive access.
+       */
+      match /patrolRoutes/{routeId} {
+        allow get, list: if isOwner(officerId) || isCommander();
+        allow create: if isCommander() || isOwner(officerId);
+        allow update: if isOwner(officerId) || isCommander();
+        allow delete: if isCommander();
+      }
+    }
+
+    /**
+     * @description Central incident management. 
+     * @path /incidents/{incidentId}
+     * @allow (read) All staff, the reporting citizen, or assigned officers.
+     * @deny (delete) Standard users; only commanders can purge.
+     * @principle Shared access via denormalized collaborator lists.
+     */
+    match /incidents/{incidentId} {
+      allow get: if isOperationalStaff() || isOwner(resource.data.citizenId) || isAssignedOfficer(resource.data);
+      allow list: if isOperationalStaff() || (isSignedIn() && request.query.limit <= 100); 
+      allow create: if isSignedIn(); // Citizens or Officers can create
+      allow update: if isOperationalStaff() || isAssignedOfficer(resource.data) || isOwner(resource.data.citizenId);
+      allow delete: if isCommander();
+
+      match /logs/{logId} {
+        allow get, list: if isOperationalStaff() || isAssignedOfficer(get(/databases/$(database)/documents/incidents/$(incidentId)).data);
+        allow create: if isSignedIn();
+        allow update, delete: if isCommander();
+      }
+
+      match /mediaAssets/{assetId} {
+        allow get, list: if isOperationalStaff() || isAssignedOfficer(get(/databases/$(database)/documents/incidents/$(incidentId)).data) || isOwner(get(/databases/$(database)/documents/incidents/$(incidentId)).data.citizenId);
+        allow create: if isSignedIn();
+        allow update: if isOperationalStaff() || isOwner(resource.data.recordedById);
+        allow delete: if isCommander();
+      }
+
+      match /trafficLightRequests/{requestId} {
+        allow get, list: if isOperationalStaff() || isAssignedOfficer(get(/databases/$(database)/documents/incidents/$(incidentId)).data);
+        allow create: if isSignedIn() && request.resource.data.incidentId == incidentId;
+        allow update: if isOperationalStaff();
+        allow delete: if isCommander();
+      }
+    }
+
+    /**
+     * @description Critical officer safety alerts (e.g., Officer Down).
+     * @path /officerSafetyAlerts/{alertId}
+     * @allow (create) Any officer.
+     * @allow (read) All staff.
+     * @principle High-priority event visibility.
+     */
+    match /officerSafetyAlerts/{alertId} {
+      allow get, list: if isOperationalStaff();
+      allow create: if isSignedIn() && request.resource.data.status == 'Active';
+      allow update: if isOperationalStaff();
+      allow delete: if isCommander();
+    }
+
+    /**
+     * @description SAPS suspect watchlist for AI recognition.
+     * @path /suspectWatchlist/{entryId}
+     * @allow (read) Commander and Dispatch.
+     * @allow (write) Only Commanders.
+     * @principle Restricted administrative data.
+     */
+    match /suspectWatchlist/{entryId} {
+      allow get, list: if isCommander() || isDispatch();
+      allow create, update, delete: if isCommander();
+    }
+
+    /**
+     * @description DBAC Role Collections. 
+     * Existence of UID in these collections defines the user's system-wide permissions.
+     */
+    match /roles_police_commanders/{uid} {
+      allow read: if isSignedIn();
+      allow write: if false; // Managed via Admin SDK or Cloud Functions only
+    }
+    match /roles_dispatch_admins/{uid} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+    match /roles_premier/{uid} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+  }
+}
