@@ -1,3 +1,4 @@
+
 "use client"
 
 import { 
@@ -8,7 +9,9 @@ import {
   Settings, 
   LogOut,
   Navigation2,
-  Users
+  Users,
+  TowerControl,
+  Headphones
 } from "lucide-react";
 import {
   Sidebar,
@@ -27,6 +30,8 @@ import { usePathname } from "next/navigation";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Command Post", href: "/" },
+  { icon: TowerControl, label: "Police Command", href: "/police-dashboard" },
+  { icon: Headphones, label: "Dispatch Hub", href: "/admin-desk" },
   { icon: Navigation2, label: "Patrol Planner", href: "/patrol" },
   { icon: Map, label: "SOS Incidents", href: "/incidents" },
   { icon: FileText, label: "Shift Reports", href: "/reports" },
