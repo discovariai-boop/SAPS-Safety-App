@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/predictive-patrol-route-generation-flow.ts';
+import '@/ai/flows/automated-shift-summary-report-flow.ts';
+import '@/ai/flows/incident-severity-analysis-flow.ts';
