@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
-import { Target, Zap, ShieldAlert, Activity, Crosshair, BrainCircuit, Shield, Flame } from 'lucide-react';
+import { Target, Zap, ShieldAlert, Activity, Crosshair, BrainCircuit, Shield, Flame, Radar, Fingerprint } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -22,63 +22,66 @@ export function TacticalHUD() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {/* Officer Vital Shield */}
-      <Card className="glass-card border-l-4 border-l-primary overflow-hidden relative group">
-        <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+      <Card className="glass-card border-l-4 border-l-primary overflow-hidden relative group shadow-[0_0_20px_rgba(23,137,255,0.1)]">
+        <div className="absolute top-0 right-0 p-2 opacity-5">
           <Activity className="h-24 w-24 text-primary" />
         </div>
-        <CardContent className="p-4 relative z-10">
+        <CardContent className="p-5 relative z-10">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-primary" /> Vital Shield [QUANTUM_LINK]
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 text-primary" /> Vital Shield [QUANTUM]
             </h3>
-            <Badge className="bg-primary/20 text-primary border-none text-[8px]">HEALTH_NORMAL</Badge>
+            <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black">HEALTH_OPTIONAL</Badge>
           </div>
-          <div className="flex items-end gap-2 mb-2">
-            <span className="text-4xl font-headline italic tracking-tighter text-white">{Math.round(hr)}</span>
+          <div className="flex items-end gap-2 mb-3">
+            <span className="text-5xl font-headline italic tracking-tighter text-white">{Math.round(hr)}</span>
             <span className="text-[10px] text-muted-foreground font-mono mb-2 uppercase">BPM</span>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
-              <div className="flex justify-between text-[8px] font-bold text-white/50 uppercase">
+              <div className="flex justify-between text-[9px] font-black text-white/50 uppercase">
                 <span>Stress Index</span>
-                <span>{hr > 100 ? 'HIGH' : 'LOW'}</span>
+                <span className={hr > 110 ? 'text-red-500' : 'text-primary'}>{hr > 110 ? 'ELEVATED' : 'NORMAL'}</span>
               </div>
-              <Progress value={Math.min(100, (hr / 160) * 100)} className="h-1 bg-white/5" />
+              <Progress value={Math.min(100, (hr / 160) * 100)} className="h-1.5 bg-white/5" />
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[8px] font-bold text-white/50 uppercase">
-                <span>Hydration</span>
-                <span>OK</span>
+              <div className="flex justify-between text-[9px] font-black text-white/50 uppercase">
+                <span>Bio-Authentication</span>
+                <span className="text-green-500">SECURE</span>
               </div>
-              <Progress value={85} className="h-1 bg-white/5" />
+              <div className="flex items-center gap-1">
+                <Fingerprint className="h-3 w-3 text-green-500" />
+                <div className="h-1.5 w-full bg-green-500/20 rounded-full" />
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Predictive Threat Radar */}
-      <Card className="glass-card border-l-4 border-l-accent overflow-hidden relative group">
-        <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
-          <Target className="h-24 w-24 text-accent" />
+      <Card className="glass-card border-l-4 border-l-accent overflow-hidden relative group shadow-[0_0_20px_rgba(250,144,18,0.1)]">
+        <div className="absolute top-0 right-0 p-2 opacity-5">
+          <Radar className="h-24 w-24 text-accent" />
         </div>
-        <CardContent className="p-4 relative z-10">
+        <CardContent className="p-5 relative z-10">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-              <Zap className="h-4 w-4 text-accent" /> Predictive Threat
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <Radar className="h-4 w-4 text-accent" /> Threat Radar
             </h3>
-            <Badge className={threatRadar > 50 ? "bg-destructive animate-pulse text-white border-none text-[8px]" : "bg-accent/20 text-accent border-none text-[8px]"}>
-              {threatRadar > 50 ? "HEIST_PREDICTION_94%" : "NORMAL"}
+            <Badge className={threatRadar > 50 ? "bg-destructive animate-pulse text-white border-none text-[8px] font-black" : "bg-accent/20 text-accent border-none text-[8px] font-black"}>
+              {threatRadar > 50 ? "HEIST_PROBABILITY_HIGH" : "SCANNING"}
             </Badge>
           </div>
-          <div className="flex items-end gap-2 mb-2">
-            <span className="text-4xl font-headline italic tracking-tighter text-white">{Math.round(threatRadar)}%</span>
-            <span className="text-[10px] text-muted-foreground font-mono mb-2 uppercase">CRITICALITY</span>
+          <div className="flex items-end gap-2 mb-3">
+            <span className="text-5xl font-headline italic tracking-tighter text-white">{Math.round(threatRadar)}%</span>
+            <span className="text-[10px] text-muted-foreground font-mono mb-2 uppercase">THREAT_LVL</span>
           </div>
-          <div className="flex gap-1">
-             {Array.from({length: 10}).map((_, i) => (
+          <div className="flex gap-1.5">
+             {Array.from({length: 12}).map((_, i) => (
                <div 
                  key={i} 
-                 className={`h-4 w-full rounded-sm transition-colors duration-500 ${i < threatRadar / 10 ? 'bg-accent shadow-[0_0_10px_rgba(255,165,0,0.5)]' : 'bg-white/5'}`} 
+                 className={`h-5 w-full rounded-sm transition-all duration-700 ${i < threatRadar / 8 ? 'bg-accent shadow-[0_0_15px_rgba(250,144,18,0.6)]' : 'bg-white/5'}`} 
                />
              ))}
           </div>
@@ -86,29 +89,30 @@ export function TacticalHUD() {
       </Card>
 
       {/* Advanced Weapon & Tactical View */}
-      <Card className="glass-card md:col-span-2 border-l-4 border-l-purple-500 overflow-hidden relative">
-        <CardContent className="p-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className={`h-12 w-12 rounded bg-purple-500/10 flex items-center justify-center border ${weaponReady ? 'border-purple-500 animate-pulse' : 'border-white/10'}`}>
-              <Shield className={`h-6 w-6 ${weaponReady ? 'text-purple-500' : 'text-white/20'}`} />
+      <Card className="glass-card md:col-span-2 border-l-4 border-l-purple-500 overflow-hidden relative shadow-[0_0_30px_rgba(168,85,247,0.1)]">
+        <CardContent className="p-5 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <div className={`h-16 w-16 rounded-xl bg-purple-500/10 flex items-center justify-center border-2 ${weaponReady ? 'border-purple-500/50' : 'border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)] animate-pulse'}`}>
+              <Shield className={`h-8 w-8 ${weaponReady ? 'text-purple-400' : 'text-red-500'}`} />
             </div>
             <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">SAPS-Z88 Sidearm Link</p>
-              <p className={`text-sm font-headline italic tracking-tighter ${weaponReady ? 'text-white' : 'text-white/40'}`}>
-                {weaponReady ? 'WEAPON_STOWED | SAFETY_ON' : 'WEAPON_ACTIVE | SAFETY_OFF'}
+              <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-1">Quantum-Hashed Evidence Chain</p>
+              <p className={`text-lg font-headline italic tracking-tighter ${weaponReady ? 'text-white' : 'text-red-500'}`}>
+                {weaponReady ? 'STOWED | SECURE | IMMUTABLE' : 'UNSECURED | WARNING'}
               </p>
+              <p className="text-[9px] font-mono text-purple-400/60 truncate max-w-[200px]">SHA-256: 8f2d...e41c</p>
             </div>
           </div>
           
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-8">
             <div className="text-right">
-              <p className="text-[8px] font-bold text-muted-foreground uppercase mb-1">Backup ETA</p>
-              <p className="text-xl font-headline text-primary italic">1m 42s</p>
+              <p className="text-[9px] font-black text-muted-foreground uppercase mb-1">Drone Swarm ETA</p>
+              <p className="text-2xl font-headline text-primary italic tracking-tighter">0m 48s</p>
             </div>
-            <div className="h-10 w-px bg-white/10" />
-            <div className="text-center">
-              <Flame className="h-5 w-5 text-accent mx-auto mb-1 animate-bounce" />
-              <p className="text-[8px] font-bold text-accent uppercase">Heist Alert</p>
+            <div className="h-12 w-px bg-white/10" />
+            <div className="text-center group cursor-pointer">
+              <Flame className="h-6 w-6 text-accent mx-auto mb-1 group-hover:scale-125 transition-transform" />
+              <p className="text-[9px] font-black text-accent uppercase">Heist Alert</p>
             </div>
           </div>
         </CardContent>

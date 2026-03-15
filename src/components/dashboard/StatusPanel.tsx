@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
-import { Shield, MapPin, Activity, Award, User, Zap, Camera, Bell } from 'lucide-react';
+import { Shield, MapPin, Activity, Award, User, Zap, Camera, Bell, HeartPulse, Brain } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,9 +13,9 @@ export function StatusPanel() {
   const [status, setStatus] = useState(OFFICER_PROFILE.status);
   const [pow, setPow] = useState(OFFICER_PROFILE.powPoints);
   const [bodycamActive, setBodycamActive] = useState(false);
+  const [wellnessStatus, setWellnessStatus] = useState("Peak Performance");
   const { toast } = useToast();
 
-  // Heartbeat simulation
   useEffect(() => {
     const interval = setInterval(() => {
       if (status === "Standby" || status === "Patrolling") {
@@ -29,103 +29,104 @@ export function StatusPanel() {
     toast({
       variant: "destructive",
       title: "SILENT PANIC ACTIVATED",
-      description: "Location blast sent to nearest 3 units. Command notified.",
+      description: "Blockchain-hashed location blast sent. Bodycam forced LIVE.",
     });
     setStatus("OfficerDown" as any);
     setBodycamActive(true);
   };
 
-  const toggleBodycam = () => {
-    setBodycamActive(!bodycamActive);
-    toast({
-      title: bodycamActive ? "Bodycam Stopped" : "Bodycam Started",
-      description: bodycamActive ? "Footage archived for review." : "Live streaming to Provincial HQ active.",
-    });
-  };
-
   return (
-    <Card className="glass-card overflow-hidden border-primary/20">
+    <Card className="glass-card overflow-hidden border-primary/20 shadow-[0_0_20px_rgba(23,137,255,0.1)]">
       <CardContent className="p-6">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center border border-primary/50 relative">
-            <User className="h-8 w-8 text-primary" />
-            <div className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-background ${status === "Standby" ? "bg-green-500" : status === "Enroute" ? "bg-orange-500" : "bg-blue-500"}`} />
+        <div className="flex items-center gap-4 mb-8">
+          <div className="h-20 w-20 rounded-2xl bg-primary/20 flex items-center justify-center border-2 border-primary/40 relative shadow-xl overflow-hidden group">
+            <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
+            <User className="h-10 w-10 text-primary z-10" />
+            <div className={`absolute bottom-0 right-0 h-5 w-5 rounded-full border-4 border-background z-20 ${status === "Standby" ? "bg-green-500" : status === "Enroute" ? "bg-orange-500" : "bg-blue-500"}`} />
           </div>
-          <div>
-            <h2 className="font-headline text-xl text-white tracking-tighter uppercase italic">{OFFICER_PROFILE.name}</h2>
-            <p className="text-muted-foreground text-xs font-mono">{OFFICER_PROFILE.rank} • {OFFICER_PROFILE.id}</p>
+          <div className="space-y-1">
+            <h2 className="font-headline text-2xl text-white tracking-tighter uppercase italic">{OFFICER_PROFILE.name}</h2>
+            <p className="text-muted-foreground text-xs font-mono font-bold tracking-widest">{OFFICER_PROFILE.rank} | {OFFICER_PROFILE.id}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge className="bg-green-500/20 text-green-400 border-none text-[8px] font-black uppercase tracking-widest">
+                <HeartPulse className="h-2 w-2 mr-1" /> Vital Link: Active
+              </Badge>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="bg-white/5 rounded-lg p-3 border border-white/10">
-            <div className="flex items-center gap-2 text-primary mb-1">
+        <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-primary/40 transition-colors group cursor-default">
+            <div className="flex items-center gap-2 text-primary mb-2">
               <Award className="h-4 w-4" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">PoW Points</span>
+              <span className="text-[10px] font-black uppercase tracking-widest">PoW Compliance</span>
             </div>
-            <p className="text-2xl font-bold font-headline">{pow}</p>
+            <p className="text-3xl font-black font-headline group-hover:scale-110 transition-transform origin-left">{pow}</p>
           </div>
-          <div className="bg-white/5 rounded-lg p-3 border border-white/10">
-            <div className="flex items-center gap-2 text-accent mb-1">
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-accent/40 transition-colors group cursor-default">
+            <div className="flex items-center gap-2 text-accent mb-2">
               <Activity className="h-4 w-4" />
-              <span className="text-[10px] font-bold uppercase tracking-widest">Status</span>
+              <span className="text-[10px] font-black uppercase tracking-widest">Mission Status</span>
             </div>
-            <p className="text-lg font-bold font-headline text-white truncate">{status}</p>
+            <p className="text-xl font-black font-headline text-white truncate group-hover:scale-110 transition-transform origin-left uppercase italic">{status}</p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="space-y-2">
-            <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest">
-              <span className="text-muted-foreground">Shift Progress</span>
-              <span className="text-white">65%</span>
+            <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+              <span className="text-muted-foreground">Officer Wellness Index</span>
+              <span className="text-primary">{wellnessStatus}</span>
             </div>
-            <Progress value={65} className="h-1.5" />
+            <Progress value={92} className="h-2 bg-white/5" />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <Button 
               variant={bodycamActive ? "destructive" : "outline"} 
-              className={`h-12 flex-1 gap-2 font-bold uppercase text-[10px] ${bodycamActive ? 'animate-pulse' : ''}`}
-              onClick={toggleBodycam}
+              className={`h-14 flex-1 gap-2 font-black uppercase text-[10px] tracking-widest shadow-xl ${bodycamActive ? 'animate-pulse' : 'glass-morphism border-white/10'}`}
+              onClick={() => setBodycamActive(!bodycamActive)}
             >
-              <Camera className="h-4 w-4" />
-              {bodycamActive ? "REC STOP" : "START CAM"}
+              <Camera className="h-5 w-5" />
+              {bodycamActive ? "CAM_LIVE" : "START_BODYCAM"}
             </Button>
             <Button 
               variant="outline"
-              className="h-12 flex-1 gap-2 font-bold uppercase text-[10px] border-accent/30 text-accent hover:bg-accent/10"
-              onClick={() => toast({ title: "Tag Captured", description: "Evidence metadata logged to HQ." })}
+              className="h-14 flex-1 gap-2 font-black uppercase text-[10px] tracking-widest border-accent/30 text-accent hover:bg-accent/10 glass-morphism shadow-xl"
+              onClick={() => toast({ title: "Evidence Tagged", description: "Metadata hashed to provincial blockchain." })}
             >
-              <Zap className="h-4 w-4" />
-              SMART TAG
+              <Zap className="h-5 w-5" />
+              EVIDENCE_TAG
             </Button>
           </div>
 
           <Button 
-            className="w-full h-12 bg-red-600 hover:bg-red-700 font-black uppercase tracking-widest text-xs gap-2 shadow-lg shadow-red-900/20"
+            className="w-full h-14 bg-red-600 hover:bg-red-700 font-black uppercase tracking-tighter text-sm gap-3 shadow-[0_0_30px_rgba(239,68,68,0.3)] transition-all active:scale-95"
             onClick={handlePanic}
           >
-            <Bell className="h-4 w-4" />
-            SILENT PANIC
+            <Bell className="h-5 w-5" />
+            SILENT_PANIC_PROTOCOL
           </Button>
         </div>
 
-        <div className="mt-6 pt-6 border-t border-white/5 grid grid-cols-2 gap-2">
-          <Button 
-            variant={status === "Standby" ? "default" : "secondary"} 
-            className="flex-1 text-[10px] font-bold h-8 uppercase"
-            onClick={() => setStatus("Standby" as any)}
-          >
-            Standby
-          </Button>
-          <Button 
-            variant={status === "Patrolling" ? "default" : "secondary"} 
-            className="flex-1 text-[10px] font-bold h-8 uppercase"
-            onClick={() => setStatus("Patrolling" as any)}
-          >
-            Patrol
-          </Button>
+        <div className="mt-8 pt-8 border-t border-white/10">
+          <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-4 text-center">Deployment Mode</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Button 
+              variant={status === "Standby" ? "default" : "secondary"} 
+              className={`flex-1 text-[10px] font-black h-10 uppercase tracking-widest transition-all ${status === "Standby" ? 'shadow-[0_0_15px_rgba(23,137,255,0.4)]' : ''}`}
+              onClick={() => setStatus("Standby" as any)}
+            >
+              Standby
+            </Button>
+            <Button 
+              variant={status === "Patrolling" ? "default" : "secondary"} 
+              className={`flex-1 text-[10px] font-black h-10 uppercase tracking-widest transition-all ${status === "Patrolling" ? 'shadow-[0_0_15px_rgba(23,137,255,0.4)]' : ''}`}
+              onClick={() => setStatus("Patrolling" as any)}
+            >
+              Patrol
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>
