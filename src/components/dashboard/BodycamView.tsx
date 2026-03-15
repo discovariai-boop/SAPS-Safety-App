@@ -1,40 +1,51 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from 'react';
-import { Camera, Radio, Share2, ShieldAlert, Zap, Mic, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Camera, Radio, Share2, ShieldAlert, Zap, Mic, BrainCircuit } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { tacticalCopilotAdvice, type TacticalCopilotOutput } from '@/ai/flows/tactical-copilot-flow';
 
 export function BodycamView() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [time, setTime] = useState(new Date());
-  const [aiCoachMsg, setAiCoachMsg] = useState("Monitoring de-escalation status...");
-  const [safetyLevel, setSafetyLevel] = useState(100);
+  const [tacticalData, setTacticalData] = useState<TacticalCopilotOutput | null>(null);
+  const [loadingAdvice, setLoadingAdvice] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // Simulate AI Coach feedback
+  // Simulate AI Tactical Copilot periodic feedback
   useEffect(() => {
     if (isStreaming) {
-      const msgs = [
-        "Suspect agitated – maintain 2m distance",
-        "Clear vocal commands detected",
-        "Suspect reaching for pocket – use caution",
-        "Environment: Low light, multiple exits",
-        "Vocal tone: Assertive but professional"
-      ];
-      let i = 0;
-      const interval = setInterval(() => {
-        setAiCoachMsg(msgs[i % msgs.length]);
-        setSafetyLevel(prev => Math.max(20, prev - (Math.random() * 10)));
-        i++;
-      }, 5000);
+      const getAdvice = async () => {
+        setLoadingAdvice(true);
+        try {
+          const result = await tacticalCopilotAdvice({
+            officerVitals: { heartRate: 85, stressLevel: 42 },
+            environmentData: { 
+              location: "Polokwane CBD", 
+              incidentType: "High-Risk Stop", 
+              threatLevel: 65, 
+              suspectCount: 2 
+            },
+            citizenAudioSnippet: "I didn't do anything! Why are you stopping me?"
+          });
+          setTacticalData(result);
+        } catch (e) {
+          console.error(e);
+        } finally {
+          setLoadingAdvice(false);
+        }
+      };
+
+      getAdvice();
+      const interval = setInterval(getAdvice, 10000);
       return () => clearInterval(interval);
     }
   }, [isStreaming]);
@@ -61,7 +72,7 @@ export function BodycamView() {
         </div>
       </CardHeader>
       
-      <CardContent className="p-0 flex-1 relative bg-black flex items-center justify-center min-h-[350px]">
+      <CardContent className="p-0 flex-1 relative bg-black flex items-center justify-center min-h-[400px]">
         {/* Simulated Camera Feed */}
         <div 
           className="absolute inset-0 opacity-60 bg-cover bg-center grayscale contrast-125"
@@ -70,6 +81,16 @@ export function BodycamView() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40" />
         
+        {/* AR Overlay Layer */}
+        {isStreaming && (
+          <div className="absolute inset-0 pointer-events-none border-[20px] border-primary/5">
+             <div className="absolute top-1/2 left-1/4 -translate-y-1/2 -translate-x-1/2">
+                <div className="h-8 w-8 border-2 border-red-500 rounded-sm animate-ping" />
+                <Badge className="mt-2 bg-red-500 text-white text-[8px] border-none">SUSPECT_ALPHA</Badge>
+             </div>
+          </div>
+        )}
+
         {/* HUD Elements */}
         <div className="absolute top-4 left-4 font-mono text-[10px] text-white/90 space-y-1 bg-black/40 p-2 rounded backdrop-blur-sm">
           <div className="flex items-center gap-1">
@@ -80,20 +101,44 @@ export function BodycamView() {
           <div>BATT: 84% • SIGNAL: HIGH</div>
         </div>
 
-        {/* AI De-escalation Overlay */}
-        <div className="absolute top-4 right-4 w-48 space-y-2">
+        {/* AI Tactical Copilot Overlay */}
+        <div className="absolute top-4 right-4 w-56 space-y-2">
           <div className="glass-morphism p-2 rounded border-primary/30 text-[10px]">
             <p className="text-primary font-bold uppercase mb-1 flex items-center gap-1">
-              <Zap className="h-3 w-3" /> AI Tactical Coach
+              <Zap className="h-3 w-3" /> AI Tactical Copilot
             </p>
-            <p className="text-white/80 italic leading-tight">
-              "{aiCoachMsg}"
-            </p>
+            {loadingAdvice ? (
+              <p className="text-white/40 animate-pulse">Analyzing scene telemetry...</p>
+            ) : tacticalData ? (
+              <div className="space-y-2">
+                <p className="text-white/80 italic leading-tight">"{tacticalData.advice}"</p>
+                <div className="bg-primary/10 p-1.5 rounded border border-primary/20">
+                   <p className="text-[8px] font-bold text-primary uppercase">Recommendation</p>
+                   <p className="text-white font-bold">{tacticalData.recommendedAction.replace('_', ' ')}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-white/40 italic">Standby for tactical analysis...</p>
+            )}
           </div>
-          <div className="glass-morphism p-2 rounded border-white/10 text-[10px]">
-            <p className="text-muted-foreground uppercase mb-1">Safety Index</p>
-            <Progress value={safetyLevel} className="h-1" />
-          </div>
+          
+          {tacticalData && (
+            <div className="glass-morphism p-2 rounded border-purple-500/30 text-[10px]">
+              <p className="text-purple-500 font-bold uppercase mb-1 flex items-center gap-1">
+                <BrainCircuit className="h-3 w-3" /> EQ Scanner
+              </p>
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                 <div>
+                    <p className="text-[8px] text-muted-foreground uppercase">Agitation</p>
+                    <Progress value={tacticalData.emotionalIntelligence.suspectAgitation} className="h-1" />
+                 </div>
+                 <div>
+                    <p className="text-[8px] text-muted-foreground uppercase">Deception</p>
+                    <Progress value={tacticalData.emotionalIntelligence.deceptiveLikelihood} className="h-1" />
+                 </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Bodycam Status Overlay */}
