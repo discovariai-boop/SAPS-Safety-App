@@ -7,55 +7,57 @@ import { BodycamView } from '@/components/dashboard/BodycamView';
 import { VoiceController } from '@/components/dashboard/VoiceController';
 import { TacticalHUD } from '@/components/dashboard/TacticalHUD';
 import { DroneControl } from '@/components/dashboard/DroneControl';
+import { ARCommandCenter } from '@/components/dashboard/ARCommandCenter';
+import { TrafficControlHub } from '@/components/dashboard/TrafficControlHub';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Shield, Zap, Target, BrainCircuit } from 'lucide-react';
+import { Shield, Zap, Target, BrainCircuit, Cpu, Signal } from 'lucide-react';
 
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Tactical Status Banner */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="glass-card border-l-4 border-l-primary">
+        <Card className="glass-card border-l-4 border-l-primary bg-primary/5">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Shield className="h-5 w-5 text-primary" />
+              <Cpu className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Shield Status</p>
-              <p className="font-headline font-bold text-white uppercase italic tracking-tighter">Operational</p>
+              <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest">Pre-Crime Logic</p>
+              <p className="font-headline font-bold text-white uppercase italic tracking-tighter text-sm">Active Fusion</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="glass-card border-l-4 border-l-accent">
+        <Card className="glass-card border-l-4 border-l-accent bg-accent/5">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center">
               <Target className="h-5 w-5 text-accent" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Threat Level</p>
-              <p className="font-headline font-bold text-accent uppercase italic tracking-tighter">Normal</p>
+              <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest">Confidence Score</p>
+              <p className="font-headline font-bold text-accent uppercase italic tracking-tighter text-sm">94.2% Accurate</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="glass-card border-l-4 border-l-purple-500">
+        <Card className="glass-card border-l-4 border-l-purple-500 bg-purple-500/5">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-10 w-10 rounded-full bg-purple-500/10 flex items-center justify-center">
               <BrainCircuit className="h-5 w-5 text-purple-500" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Tactical Copilot</p>
-              <p className="font-headline font-bold text-purple-400 uppercase italic tracking-tighter">Active</p>
+              <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest">Tactical Copilot</p>
+              <p className="font-headline font-bold text-purple-400 uppercase italic tracking-tighter text-sm">Voice Optimized</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="glass-card border-l-4 border-l-green-500">
+        <Card className="glass-card border-l-4 border-l-green-500 bg-green-500/5">
           <CardContent className="p-4 flex items-center gap-4">
             <div className="h-10 w-10 rounded-full bg-green-500/10 flex items-center justify-center">
-              <Zap className="h-5 w-5 text-green-500" />
+              <Signal className="h-5 w-5 text-green-500" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Efficiency</p>
-              <p className="font-headline font-bold text-green-500 uppercase italic tracking-tighter">94%</p>
+              <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest">Infrastructure Link</p>
+              <p className="font-headline font-bold text-green-500 uppercase italic tracking-tighter text-sm">Traffic Override</p>
             </div>
           </CardContent>
         </Card>
@@ -66,60 +68,43 @@ export default function DashboardPage() {
         <div className="space-y-6">
           <StatusPanel />
           <TacticalHUD />
+          <TrafficControlHub />
           <DroneControl />
         </div>
 
-        {/* Center/Right Column: Live Bodycam & Incidents */}
+        {/* Center/Right Column: Live Bodycam & AR Overlays */}
         <div className="xl:col-span-2 space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             <div className="lg:col-span-3 space-y-6">
+              <ARCommandCenter />
               <BodycamView />
-              
-              {/* Interactive Tactical Map Overlay */}
-              <Card className="glass-card h-[400px] relative overflow-hidden group">
-                <CardHeader className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-black/80 to-transparent">
-                  <CardTitle className="text-xs font-headline flex items-center gap-2 uppercase tracking-widest">
-                    <Target className="h-4 w-4 text-primary animate-pulse" />
-                    Holographic Tactical Map
-                  </CardTitle>
-                </CardHeader>
-                <div 
-                  className="absolute inset-0 bg-cover bg-center grayscale contrast-125 brightness-50 opacity-40 group-hover:opacity-60 transition-opacity duration-700"
-                  style={{ backgroundImage: 'url(https://picsum.photos/seed/map/1200/800)' }}
-                  data-ai-hint="tactical satellite map"
-                />
-                
-                {/* HUD Grid Overlay */}
-                <div className="absolute inset-0 grid grid-cols-10 grid-rows-10 pointer-events-none opacity-20">
-                  {Array.from({length: 100}).map((_, i) => (
-                    <div key={i} className="border-[0.5px] border-primary/30" />
-                  ))}
-                </div>
-
-                {/* Mock Overlay UI */}
-                <div className="absolute inset-0 p-12">
-                   <div className="relative w-full h-full border border-primary/10 rounded-full flex items-center justify-center animate-[spin_60s_linear_infinite]">
-                      <div className="w-4 h-4 bg-primary/40 rounded-full blur-sm absolute top-0" />
-                   </div>
-                   <div className="absolute top-1/2 left-1/3 bg-red-500/80 p-2 rounded-md shadow-[0_0_15px_rgba(239,68,68,0.8)] pulse-red cursor-pointer">
-                      <Zap className="h-4 w-4 text-white" />
-                      <div className="absolute -top-8 -left-4 bg-black/80 text-[8px] p-1 rounded font-mono text-white whitespace-nowrap">ACTIVE_INCIDENT: HIGH_AGITATION</div>
-                   </div>
-                   <div className="absolute bottom-1/4 right-1/4 bg-primary/80 p-2 rounded-md shadow-[0_0_15px_rgba(59,130,246,0.8)] cursor-pointer">
-                      <Shield className="h-4 w-4 text-white" />
-                      <div className="absolute -bottom-8 -left-4 bg-black/80 text-[8px] p-1 rounded font-mono text-white whitespace-nowrap">UNIT_247_LOCATED</div>
-                   </div>
-                </div>
-
-                <div className="absolute bottom-4 left-4 glass-morphism p-3 rounded-lg text-[10px] space-y-1">
-                  <p className="text-white font-bold uppercase tracking-tighter">Radar Status: Active</p>
-                  <p className="text-muted-foreground">Nearby Units: 14 | Response: <span className="text-green-400">OPTIMAL</span></p>
-                </div>
-              </Card>
             </div>
 
             <div className="lg:col-span-2 space-y-6">
               <IncidentFeed />
+              
+              {/* Generative AI Report Queue Simulation */}
+              <Card className="glass-card border-white/5">
+                <CardHeader className="p-4 border-b border-white/5">
+                  <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                    <Cpu className="h-4 w-4" /> AI Report Drafts
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 space-y-3">
+                  <div className="p-2 bg-white/5 rounded border border-white/10">
+                    <p className="text-[9px] font-bold text-white uppercase mb-1">INC-9821: Armed Robbery</p>
+                    <p className="text-[8px] text-muted-foreground italic leading-tight">"Drafting formal report from bodycam V04 and officer voice note..."</p>
+                    <div className="mt-2 flex justify-end gap-2">
+                      <Button size="sm" variant="ghost" className="h-5 text-[7px] uppercase font-bold text-primary">Review</Button>
+                      <Button size="sm" variant="ghost" className="h-5 text-[7px] uppercase font-bold text-white/40">Sync Court</Button>
+                    </div>
+                  </div>
+                  <div className="p-2 bg-white/5 rounded border border-white/10 opacity-50">
+                    <p className="text-[9px] font-bold text-white uppercase mb-1">INC-9822: Domestic</p>
+                    <p className="text-[8px] text-muted-foreground italic leading-tight">"Quantum hash evidence confirmed. Waiting for resolution."</p>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>
